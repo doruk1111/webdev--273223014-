@@ -22,6 +22,11 @@ function createAgendaService({
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
+    const finish = (result) => {
+      clearTimeout(timeout);
+      return result;
+    };
+
     try {
       const response = await fetchImpl(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
@@ -40,14 +45,14 @@ function createAgendaService({
       );
 
       if (!response.ok) {
-        return fallback;
+        return finish(fallback);
       }
 
       const data = await response.json();
       const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
       if (!text) {
-        return fallback;
+        return finish(fallback);
       }
 
       const cleaned = text.replace(/```json|```/g, '').trim();
@@ -59,18 +64,16 @@ function createAgendaService({
         result.agenda.length !== 3 ||
         !result.agenda.every(item => typeof item === 'string')
       ) {
-        return fallback;
+        return finish(fallback);
       }
 
-      return {
+      return finish({
         title: result.title,
         agenda: result.agenda,
         note: ''
-      };
+      });
     } catch (err) {
-      return fallback;
-    } finally {
-      clearTimeout(timeout);
+      return finish(fallback);
     }
   }
 

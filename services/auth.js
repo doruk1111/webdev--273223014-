@@ -69,4 +69,5 @@ async function googleLogin(credential, verifier = verifyGoogleToken) {
 module.exports = {
   login,
   googleLogin,
+  verifyGoogleToken,
 };
