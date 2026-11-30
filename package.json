@@ -7,10 +7,10 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test --test-concurrency=1",
     "mcp": "node mcp-server/server.js",
     "start": "node server.js",
-    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"services/**\" --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 && node --test --experimental-test-coverage --test-coverage-include=\"*.js\" --test-coverage-include=\"data/**\" --test-coverage-include=\"middleware/**\" --test-coverage-include=\"routes/**\" --test-coverage-exclude=\"tests/**\" --test-coverage-exclude=\"checks/**\" --test-coverage-lines=80"
+    "coverage": "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include=\"services/**\" --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 && node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include=\"*.js\" --test-coverage-include=\"data/**\" --test-coverage-include=\"middleware/**\" --test-coverage-include=\"routes/**\" --test-coverage-exclude=\"tests/**\" --test-coverage-exclude=\"checks/**\" --test-coverage-lines=80"
   },
   "repository": {
     "type": "git",
