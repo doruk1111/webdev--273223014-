@@ -33,8 +33,16 @@ app.use(require('./routes/auth'));
 app.use(require('./routes/groups'));
 app.use(require('./routes/sessions'));
 
-const port = 3000;
+const port = process.env.PORT || 3000;
 if (require.main === module) {
+  if (!process.env.DATABASE_URL) {
+    console.log('missing DATABASE_URL: see .env.example');
+    process.exit(1);
+  }
+  if (!process.env.SESSION_SECRET) {
+    console.log('missing SESSION_SECRET: see .env.example');
+    process.exit(1);
+  }
   app.listen(port, () => {
     console.log(port);
   });
