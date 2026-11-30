@@ -2,7 +2,7 @@
 function createAgendaService({
   fetchImpl = fetch,
   apiKey = process.env.GEMINI_API_KEY,
-  timeoutMs = 8000
+  timeoutMs = 30000
 } = {}) {
   async function suggest({ course, topic }) {
     const fallback = {
