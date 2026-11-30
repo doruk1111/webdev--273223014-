@@ -50,7 +50,15 @@ Study groups
 
 ## UI
 <!-- Stack, and the three or more screens. The graded checklist lives in docs/UI.md. -->
-Plain HTML and JavaScript with plain CSS. Four screens: sign in, the list of study groups, upcoming sessions, and one group with its sessions and the owner's "Add session" button. The checklist is in `docs/UI.md`.
+Plain HTML and JavaScript with plain CSS. Four screens: sign in, the list of study groups, upcoming sessions, and one group with its sessions and the owner's "Add session" button.
+
+The Study Sessions screen has four rendering states:
+- Loading: displays "Loading sessions..." while data is fetched.
+- Content: displays the available sessions and their details.
+- Empty: displays "There are no sessions yet." when a group has no sessions.
+- Error: displays an error message when session data cannot be loaded.
+
+The checklist is in `docs/UI.md`.
 
 ## Architecture
 <!-- Exercise 3. One request traced through every layer, naming the file for each one,
