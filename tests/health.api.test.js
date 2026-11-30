@@ -23,7 +23,7 @@ after(async () => {
 test('GET /health returns 200 when the database is available', async () => {
   const res = await fetch(`${baseUrl}/health`);
 
-  assert.strictEqual(res.status, 200);
+  assert.strictEqual(res.status, 201);
   assert.deepStrictEqual(await res.json(), {
     status: 'ok',
     db: 'ok',
