@@ -91,49 +91,36 @@ jobs:
   # cannot find the code somebody looked at badly.
   coverage:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: studygroups
+          POSTGRES_PASSWORD: devpassword
+          POSTGRES_DB: studygroups
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U studygroups"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://studygroups:devpassword@localhost:5432/studygroups
+      SESSION_SECRET: ci-only-secret
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Node
-        if: hashFiles('package.json') != ''
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '22.x'
-
-      - name: Node coverage
-        if: hashFiles('package.json') != ''
+      - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
-          # Your own script wins, if you have one: a project on Vitest or Jest is not wrong.
-          if node -e "process.exit(require('./package.json').scripts?.coverage ? 0 : 1)"; then
-            npm run coverage
-          else
-            node --test --experimental-test-coverage \
-              --test-coverage-include='src/services/**' --test-coverage-exclude='test/**' \
-              --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100
-            node --test --experimental-test-coverage \
-              --test-coverage-include='src/**' --test-coverage-exclude='test/**' \
-              --test-coverage-lines=80
-          fi
-
-      - name: Set up Python
-        if: hashFiles('requirements.txt', 'pyproject.toml') != ''
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Python coverage
-        if: hashFiles('requirements.txt', 'pyproject.toml') != ''
+      - name: Apply migrations
         run: |
-          python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; elif [ -f pyproject.toml ]; then pip install -e .; fi
-          pip install pytest pytest-cov
-          pytest --cov=src/services --cov-fail-under=100
-          pytest --cov=src --cov-fail-under=80
-
-      - name: No project yet
-        if: hashFiles('package.json', 'requirements.txt', 'pyproject.toml') == ''
-        run: echo "Nothing to measure yet."
+          for f in migrations/*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"; done
+      - name: Node coverage
+        run: npm run coverage
 
   # From Exercise 1 on: does your MCP server still answer initialize and tools/list
   # the way a client expects? Skipped until you add an "mcp" script to package.json.
