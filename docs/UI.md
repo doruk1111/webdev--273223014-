@@ -11,8 +11,8 @@ the text is readable, and nothing jumps around while it loads.
 
 ## Layout and typography
 
-- [ ] **One spacing scale and one type scale.** Sizes come from a small set of design tokens, not from numbers typed where they were needed.
-  - how I checked:
+- [x] **One spacing scale and one type scale.** Sizes come from a small set of design tokens, not from numbers typed where they were needed.
+  - how I checked: Created a shared stylesheet at `public/css/styles.css` with reusable `--space-*` and `--font-size-*` variables, applied to all three pages.
 - [x] **Responsive at 380, 768 and 1280 pixels wide.** No horizontal scrollbar, no text running under another element.
   - how I checked: Used Chrome DevTools device emulation at 380px, 768px and 1280px and checked for horizontal scrolling, overlapping elements and clipped content.
 - [x] **Nothing jumps while the page loads.** Images and cards reserve their space before their content arrives.
