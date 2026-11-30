@@ -1,4 +1,3 @@
-# Defence notes
 
 <!-- Exercise 5 writes this, before the defence, while the project is fresh.
      These are your own answers, in your own words. The question bank is on the course

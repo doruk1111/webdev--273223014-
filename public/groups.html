@@ -3,11 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <title>Study Groups - Studying Together</title>
+
+  <style>
+    button, input, textarea, select {
+      min-height: 44px;
+      box-sizing: border-box;
+    }
+  </style>
 </head>
 <body>
   <h1>Study Groups</h1>
   <div id="loading">Loading groups...</div>
-  <div id="error" style="color: red; display: none;"></div>
+  <div id="error" style="color: #b00020; display: none;"></div>
   <div id="empty" style="display: none;">No study groups available. Please create or join one.</div>
   <ul id="groups-list"></ul>
   <script src="/js/groups.js"></script>

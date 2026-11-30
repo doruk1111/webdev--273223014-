@@ -4,6 +4,13 @@
 <head>
   <meta charset="UTF-8">
   <title>Login - Studying Together</title>
+
+  <style>
+    button, input, textarea, select {
+      min-height: 44px;
+      box-sizing: border-box;
+    }
+  </style>
 </head>
 <body>
   <h1>Sign In</h1>
@@ -25,7 +32,7 @@
   <p>Or sign in with Google:</p>
   <div id="google-signin-button"></div>
 
-  <div id="error-message" style="color: red;"></div>
+  <div id="error-message" style="color: #b00020;"></div>
 
   <script src="/google-client-config.js"></script>
   <script src="/js/login.js"></script>
