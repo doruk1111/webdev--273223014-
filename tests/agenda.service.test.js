@@ -88,7 +88,9 @@ test('provider HTTP failure returns a manual-entry fallback', async () => {
   const service = createAgendaService({
     apiKey: 'fake-key',
     fetchImpl: async () => ({
-      ok: false
+      ok: false,
+      status: 503,
+      text: async () => 'Service unavailable'
     })
   });
 
