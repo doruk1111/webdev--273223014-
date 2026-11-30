@@ -12,6 +12,7 @@ function createAgendaService({
     };
 
     if (!apiKey) {
+      console.error('Gemini request failed: GEMINI_API_KEY is missing.');
       return fallback;
     }
 
@@ -29,10 +30,13 @@ function createAgendaService({
 
     try {
       const response = await fetchImpl(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
           signal: controller.signal,
           body: JSON.stringify({
             contents: [{
@@ -45,17 +49,27 @@ function createAgendaService({
       );
 
       if (!response.ok) {
+        const errorDetails = await response.text();
+        console.error(
+          'Gemini API error:',
+          response.status,
+          errorDetails
+        );
         return finish(fallback);
       }
 
       const data = await response.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
-      if (!text) {
+      if (!generatedText) {
+        console.error('Gemini response did not contain generated text.');
         return finish(fallback);
       }
 
-      const cleaned = text.replace(/```json|```/g, '').trim();
+      const cleaned = generatedText
+        .replace(/```json|```/g, '')
+        .trim();
+
       const result = JSON.parse(cleaned);
 
       if (
@@ -64,6 +78,7 @@ function createAgendaService({
         result.agenda.length !== 3 ||
         !result.agenda.every(item => typeof item === 'string')
       ) {
+        console.error('Gemini returned an invalid agenda format.');
         return finish(fallback);
       }
 
@@ -72,7 +87,9 @@ function createAgendaService({
         agenda: result.agenda,
         note: ''
       });
+
     } catch (err) {
+      console.error('Gemini request failed:', err.message);
       return finish(fallback);
     }
   }
