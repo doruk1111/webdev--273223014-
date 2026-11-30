@@ -222,12 +222,12 @@ How I checked:
 
 2. Medium: Production MCP authentication. MCP_TOKEN is not configured in Render, so authenticated MCP access has not been verified in production.
 
-3. Medium: UI accessibility and responsive testing. Some checklist items, including measured contrast, keyboard-only navigation, and responsive checks at all specified widths, have not been fully verified.
+3. Low: UI design consistency. The pages do not yet use shared spacing and typography design tokens. This is a consistency issue rather than a blocking functional problem.
 
 How I checked:
 - Observed the Gemini provider failure and the application's fallback.
 - Checked the Render Environment page.
-- Reviewed the remaining unchecked items in `docs/UI.md`.
+- Reviewed the remaining unchecked item in `docs/UI.md` and confirmed that shared spacing and typography tokens are not implemented.
 
 ## 8. Model feature
 

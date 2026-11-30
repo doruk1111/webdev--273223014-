@@ -43,8 +43,8 @@ A screen that only handles "it worked" is a screen that lies to the user on the 
   - how I checked: Inspected public/login.html and public/sessions.html and confirmed each input has a corresponding label with a matching for and id attribute.
 - [x] **The page has a correct `<title>` and `lang`.**
   - how I checked: Inspected public/login.html, public/groups.html and public/sessions.html; all have lang="en" and a descriptive page title.
-- [ ] **Touch targets are at least 44 pixels.**
-  - how I checked:
+- [x] **Touch targets are at least 44 pixels.**
+  - how I checked: Measured visible interactive controls in Chrome DevTools on the deployed login, groups and sessions pages. Login: 3 controls; groups: 3 links; sessions: 9 controls. Every measured control was at least 44 pixels high.
 
 ## The model feature
 
