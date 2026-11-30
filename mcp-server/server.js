@@ -1,13 +1,11 @@
+
 const readline = require('node:readline');
 const fs = require('node:fs');
 const path = require('node:path');
 const groupsService = require('../services/groups');
 const { getMcpUser } = require('../services/sessionAuth');
 
-
-
-
-function textResult(id, text, isError) {        /// Builds a standart answer.
+function textResult(id, text, isError) {
   return {
     jsonrpc: '2.0',
     id: id,
@@ -17,7 +15,6 @@ function textResult(id, text, isError) {        /// Builds a standart answer.
     }
   };
 }
-const { describe } = require('node:test');
 
 const tools = [
   {
@@ -55,14 +52,28 @@ const tools = [
       },
       required: ['groupId']
     }
+  },
+  {
+    name: 'find_lecture',
+    description: 'Finds a lecture by its number and returns its title and topics.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        number: {
+          type: 'integer',
+          description: 'The lecture number to look up.'
+        }
+      },
+      required: ['number']
+    }
   }
 ];
 
-function send(reply) {      /// This prints the outcome.
+function send(reply) {
   process.stdout.write(JSON.stringify(reply) + '\n');
 }
 
-async function handle(message) {    /// This decides what will be the answer.
+async function handle(message) {
   if (message.method === 'initialize') {
     return {
       jsonrpc: '2.0',
@@ -83,86 +94,107 @@ async function handle(message) {    /// This decides what will be the answer.
     return {
       jsonrpc: '2.0',
       id: message.id,
-      result: { tools: tools }  /// We send our list back by using the same ID
+      result: { tools: tools }
     };
   }
+
   if (message.method === 'tools/call') {
-    const name = message.params.name;  /// This is a tool agent which wants to use the input
-    const args = message.params.arguments;
+    const name = message.params.name;
+    const args = message.params.arguments || {};
 
-    if (message.method === 'tools/call') {
-  const name = message.params.name;
-  const args = message.params.arguments;
+    if (name === 'list_groups') {
+      try {
+        const groups = await groupsService.list(args.course);
 
-  if (name === 'list_groups') {
-  try {
-    const groups = await groupsService.list(args.course);
+        const lines = groups.map(function (group) {
+          return group.name + ' | Course: ' + group.course +
+            ' | Members: ' + group.member_count;
+        });
 
-    const lines = groups.map(function (group) {
-      return group.name + ' | Course: ' + group.course +
-        ' | Members: ' + group.member_count;
-    });
+        return textResult(
+          message.id,
+          lines.length ? lines.join('\n') : 'No groups found for this course.',
+          false
+        );
+      } catch (err) {
+        return textResult(message.id, err.message, true);
+      }
+    }
 
-    return textResult(
-      message.id,
-      lines.length ? lines.join('\n') : 'No groups found for this course.',
-      false
-    );
-  } catch (err) {
-    return textResult(message.id, err.message, true);
-  }
-}
+    if (name === 'upcoming_sessions') {
+      try {
+        const user = await getMcpUser();
+        const sessions = await groupsService.upcomingSessions(user.id);
 
-  if (name === 'upcoming_sessions') {
-  try {
-    const user = await getMcpUser(); // Identifies the owner
-    const sessions = await groupsService.upcomingSessions(user.id);   // Makes sure we are working with right person
+        const lines = sessions.map(function (session) {
+          return session.group_name +
+            ' | Course: ' + session.course +
+            ' | Starts: ' + session.start_time +
+            ' | Place: ' + (session.place || 'Not specified');
+        });
 
-    const lines = sessions.map(function (session) {
-      return session.group_name +
-        ' | Course: ' + session.course +
-        ' | Starts: ' + session.start_time +
-        ' | Place: ' + (session.place || 'Not specified');
-    });
+        return textResult(
+          message.id,
+          lines.length ? lines.join('\n') : 'No upcoming sessions found.',
+          false
+        );
+      } catch (err) {
+        return textResult(message.id, err.message, true);
+      }
+    }
 
-    return textResult(
-      message.id,
-      lines.length ? lines.join('\n') : 'No upcoming sessions found.',
-      false
-    );
-  } catch (err) {
-    return textResult(message.id, err.message, true);
-  }
-}
+    if (name === 'join_group') {
+      try {
+        const user = await getMcpUser();
 
-if (name === 'join_group') {
-  try {
-    const user = await getMcpUser(); // User Identifier
+        await groupsService.join(args.groupId, user.id);
 
-    const membership = await groupsService.join(
-      args.groupId,   // Shows the group they'd like to join
-      user.id
-    );
+        return textResult(
+          message.id,
+          'Successfully joined group ' + args.groupId + '.',
+          false
+        );
+      } catch (err) {
+        return textResult(message.id, err.message, true);
+      }
+    }
 
-    return textResult(
-      message.id,
-      'Successfully joined group ' + args.groupId + '.',
-      false
-    );
-  } catch (err) {
-    return textResult(message.id, err.message, true);
-  }
-}
+    if (name === 'find_lecture') {
+      try {
+        const lectures = JSON.parse(
+          fs.readFileSync(path.join(__dirname, 'lectures.json'), 'utf8')
+        );
 
+        const lecture = lectures.find(function (item) {
+          return item.number === args.number;
+        });
 
-}
+        if (!lecture) {
+          return textResult(
+            message.id,
+            'Lecture ' + args.number + ' was not found.',
+            true
+          );
+        }
 
-        return {    /// This works when the tool name isn't our own tool, The server sends error message -32606
+        return textResult(
+          message.id,
+          'Lecture ' + lecture.number + ': ' + lecture.title +
+            '\nTopics: ' + lecture.topics,
+          false
+        );
+      } catch (err) {
+        return textResult(message.id, err.message, true);
+      }
+    }
+
+    return {
       jsonrpc: '2.0',
       id: message.id,
       error: { code: -32602, message: 'Unknown tool: ' + name }
     };
   }
+
   if (message.id !== undefined) {
     return {
       jsonrpc: '2.0',
@@ -177,10 +209,15 @@ if (name === 'join_group') {
 const reader = readline.createInterface({ input: process.stdin });
 
 reader.on('line', async function (line) {
-  console.error('got: ' + line);
-  const message = JSON.parse(line);     /// This converts text into object.
-  const reply = await handle(message);
-  if (reply !== null) {
-    send(reply);
+  try {
+    console.error('got: ' + line);
+    const message = JSON.parse(line);
+    const reply = await handle(message);
+
+    if (reply !== null) {
+      send(reply);
+    }
+  } catch (err) {
+    console.error(err);
   }
 });
